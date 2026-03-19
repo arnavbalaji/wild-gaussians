@@ -1,3 +1,4 @@
+import os
 import typing
 from collections import OrderedDict
 import logging
@@ -224,30 +225,37 @@ def load_colmap_dataset(path: Union[Path, str],
     if split:
         assert split in {"train", "test"}
     # Load COLMAP dataset
+    
     if colmap_path is None:
-        colmap_path = Path("sparse") / "0"
+        colmap_path = Path("sparse") / "1"
         if not (path / colmap_path).exists():
             colmap_path = Path("sparse")
     colmap_path = path / colmap_path
+   # import pdb; pdb.set_trace()
     if images_path is None:
         images_path = Path("images")
-    images_path = path / images_path
+        if not (path / images_path).exists():
+            dir_path = os.path.dirname(path)
+            images_path = Path(f"{dir_path}/frames")
+            print(f"Setting images path to {images_path}")
+    
+    #images_path = path / images_path
     if not colmap_path.exists():
-        raise DatasetNotFoundError("Missing 'sparse/0' folder in COLMAP dataset")
+        raise DatasetNotFoundError("Missing 'sparse/1' folder in COLMAP dataset")
     if not (colmap_path / "cameras.bin").exists() and not (colmap_path / "cameras.txt").exists():
-        raise DatasetNotFoundError("Missing 'sparse/0/cameras.{bin,txt}' file in COLMAP dataset")
+        raise DatasetNotFoundError("Missing 'sparse/1/cameras.{bin,txt}' file in COLMAP dataset")
     if not images_path.exists():
-        raise DatasetNotFoundError("Missing 'images' folder in COLMAP dataset")
+        raise DatasetNotFoundError("Missing 'img' folder in COLMAP dataset")
 
     if (colmap_path / "cameras.bin").exists():
         colmap_cameras = read_cameras_binary(colmap_path / "cameras.bin")
     elif (colmap_path / "cameras.txt").exists():
         colmap_cameras = read_cameras_text(colmap_path / "cameras.txt")
     else:
-        raise DatasetNotFoundError("Missing 'sparse/0/cameras.{bin,txt}' file in COLMAP dataset")
+        raise DatasetNotFoundError("Missing 'sparse/1/cameras.{bin,txt}' file in COLMAP dataset")
 
     if not (colmap_path / "images.bin").exists() and not (colmap_path / "images.txt").exists():
-        raise DatasetNotFoundError("Missing 'sparse/0/images.{bin,txt}' file in COLMAP dataset")
+        raise DatasetNotFoundError("Missing 'sparse/1/images.{bin,txt}' file in COLMAP dataset")
     if (colmap_path / "images.bin").exists():
         images = read_images_binary(colmap_path / "images.bin")
     elif (colmap_path / "images.txt").exists():
@@ -274,7 +282,6 @@ def load_colmap_dataset(path: Union[Path, str],
     image_paths: List[str] = []
     image_names = []
     camera_sizes = []
-
     image: Image
     i = 0
     c2w: np.ndarray

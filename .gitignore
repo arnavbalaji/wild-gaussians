@@ -161,3 +161,27 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 *.swp
+*.jpg
+*.bin
+*.mp4
+out*
+*.png
+*.ply
+*.txt
+*.yml
+*.obj
+*.npy
+
+events*
+*.pth 
+*.json
+colmap_*
+*cjg
+*.share
+*global
+*.sha256
+
+*.gz
+wg_*
+*.sh
+*.cfg
