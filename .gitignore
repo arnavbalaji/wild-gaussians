@@ -185,3 +185,6 @@ colmap_*
 wg_*
 *.sh
 *.cfg
+*.db
+*.global
+*.ini
